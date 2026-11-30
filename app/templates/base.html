@@ -12,9 +12,10 @@
   <header class="topbar">
     <span class="topbar-icon">{% block topbar_icon %}&#128193;{% endblock %}</span>
     <h1><a href="{{ url_for('upload.index') }}" style="text-decoration:none; color:inherit;">File Manager</a></h1>
-    {% block topbar_actions %}{% endblock %}
+    <nav class="topbar-actions" aria-label="Primary navigation">
+      {% block topbar_actions %}{% endblock %}
+    </nav>
     <button class="theme-toggle" id="themeToggle" title="Toggle dark mode" aria-label="Toggle dark mode">&#9790;</button>
-  
   </header>
 
   {% block content %}{% endblock %}
@@ -26,20 +27,23 @@
       var toggle = document.getElementById('themeToggle');
       var icon = toggle.querySelector ? toggle : toggle;
 
-      function setTheme(dark) {
+      function setTheme(dark, persist) {
         document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
-        localStorage.setItem('theme', dark ? 'dark' : 'light');
         icon.textContent = dark ? '\u2600\uFE0F' : '\u{1F319}';
+        icon.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+        icon.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
+        if (persist) {
+          localStorage.setItem('theme', dark ? 'dark' : 'light');
+        }
       }
 
-      // Initialize: default to light, only use dark if explicitly saved
       var saved = localStorage.getItem('theme');
-      var isDark = saved === 'dark';
-      setTheme(isDark);
+      var isDark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      setTheme(isDark, false);
 
       toggle.addEventListener('click', function() {
         var current = document.documentElement.getAttribute('data-theme');
-        setTheme(current !== 'dark');
+        setTheme(current !== 'dark', true);
       });
     })();
   </script>

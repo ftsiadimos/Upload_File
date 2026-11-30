@@ -186,6 +186,7 @@
                   </form>
                 {% endif %}
               </div>
+              <div class="table-scroll">
               <table>
                 <thead>
                   <tr>
@@ -197,8 +198,8 @@
                 <tbody class="files-tbody">
                   {% for f in items %}
                     <tr class="file-row" data-index="{{ loop.index0 }}">
-                      <td><a href="{{ url_for('upload.uploaded_file', filename=f.path) }}" target="_blank" rel="noopener">{{ f.path.split('/')[-1] }}</a></td>
-                      <td>
+                      <td data-label="File name"><a href="{{ url_for('upload.uploaded_file', filename=f.path) }}" target="_blank" rel="noopener">{{ f.path.split('/')[-1] }}</a></td>
+                      <td data-label="Action">
                         <div class="file-actions">
                           <a class="download-btn" href="{{ url_for('upload.download_file', filename=f.path) }}" download="{{ f.path.split('/')[-1] }}">Download</a>
                           <form method="post" action="{{ url_for('upload.change_category', filename=f.path) }}" class="change-category-form">
@@ -214,11 +215,12 @@
                           </form>
                         </div>
                       </td>
-                      <td>{{ f.date }}</td>
+                      <td data-label="Uploaded">{{ f.date }}</td>
                     </tr>
                   {% endfor %}
                 </tbody>
               </table>
+              </div>
               <div class="pagination-container"></div>
             </div>
           {% endif %}
@@ -301,6 +303,7 @@
       let showingAll = false;
       allBtn.addEventListener('click', function() {
         showingAll = !showingAll;
+        const controls = this.closest('.pagination-controls');
         if (showingAll) {
           showAllRows(group);
           this.textContent = 'Show Less';
@@ -362,31 +365,31 @@
 
   .pagination-info {
     font-size: 0.85rem;
-    color: var(--muted, #888);
+    color: var(--muted);
     margin-right: 8px;
   }
 
   .page-btn {
     padding: 4px 10px;
     font-size: 0.85rem;
-    border: 1px solid var(--border, #ddd);
+    border: 1px solid var(--border);
     border-radius: 4px;
-    background: var(--bg-secondary, #f5f5f5);
-    color: var(--text, #333);
+    background: var(--bg-secondary);
+    color: var(--text);
     cursor: pointer;
     transition: background 0.15s, border-color 0.15s;
   }
 
   .page-btn:hover:not(:disabled) {
-    background: var(--accent, #4a90d9);
-    color: #fff;
-    border-color: var(--accent, #4a90d9);
+    background: var(--accent);
+    color: var(--on-accent);
+    border-color: var(--accent);
   }
 
   .page-btn.active {
-    background: var(--accent, #4a90d9);
-    color: #fff;
-    border-color: var(--accent, #4a90d9);
+    background: var(--accent);
+    color: var(--on-accent);
+    border-color: var(--accent);
     font-weight: 600;
   }
 
