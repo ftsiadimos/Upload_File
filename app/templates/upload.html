@@ -3,6 +3,9 @@
 {% block title %}File Manager{% endblock %}
 
 {% block topbar_actions %}
+<button type="button" id="sidebarToggle" class="topbar-btn" title="Collapse categories" aria-expanded="true" style="background:rgba(255,255,255,.15);">
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/></svg>
+</button>
   <a class="topbar-btn" href="{{ url_for('upload.settings_page') }}" style="background:rgba(255,255,255,.15);">
     &#9881; Settings
   </a>
@@ -244,6 +247,23 @@
       setTimeout(() => flashMsg.remove(), 300);
     });
   });
+
+  // Sidebar collapse/expand with persistence
+  const layout = document.querySelector('.layout');
+  const sidebarToggle = document.getElementById('sidebarToggle');
+  if (layout && sidebarToggle) {
+    const applySidebarState = (collapsed) => {
+      layout.classList.toggle('sidebar-collapsed', collapsed);
+      sidebarToggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      sidebarToggle.title = collapsed ? 'Expand categories' : 'Collapse categories';
+    };
+    applySidebarState(localStorage.getItem('sidebarCollapsed') === 'true');
+    sidebarToggle.addEventListener('click', () => {
+      const collapsed = !layout.classList.contains('sidebar-collapsed');
+      applySidebarState(collapsed);
+      localStorage.setItem('sidebarCollapsed', collapsed ? 'true' : 'false');
+    });
+  }
 
   // Pagination - reads per_page from settings
   const PER_PAGE = {{ per_page }};

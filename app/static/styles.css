@@ -191,6 +191,12 @@ body {
   gap: 24px;
   align-items: start;
 }
+.layout.sidebar-collapsed {
+  grid-template-columns: minmax(0, 1fr);
+}
+.layout.sidebar-collapsed .sidebar {
+  display: none;
+}
 .main-content { min-width: 0; }
 
 /* ── Sidebar ─────────────────────────────────────────────── */
