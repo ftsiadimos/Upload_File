@@ -50,7 +50,7 @@
                   {{ category }}
                   <span class="sidebar-count">{{ items|length }}</span>
                   {% if category in custom_categories %}
-                    <form method="post" action="{{ url_for('upload.delete_category', name=category) }}" class="sidebar-delete-form" onclick="event.stopPropagation();" onsubmit="return confirm('Delete category \'{{ category }}\'? It must be empty first.')">
+                    <form method="post" action="{{ url_for('upload.delete_category', name=category) }}" class="sidebar-delete-form" onclick="event.stopPropagation();" onsubmit="return confirmDeleteCategory(this)" data-category="{{ category }}">
                       <button class="sidebar-delete-btn" type="submit" title="Delete {{ category }}">&#xd7;</button>
                     </form>
                   {% endif %}
@@ -127,7 +127,7 @@
                 <span class="category-tag">
                   {{ cat }}
                   <form method="post" action="{{ url_for('upload.delete_category', name=cat) }}" style="display:inline;">
-                    <button class="category-tag-delete" type="submit" title="Remove {{ cat }}" onclick="return confirm('Delete category \'{{ cat }}\'?')">&#xd7;</button>
+                    <button class="category-tag-delete" type="submit" title="Remove {{ cat }}" onclick="return confirmDeleteCategory(this)" data-category="{{ cat }}">&#xd7;</button>
                   </form>
                 </span>
               {% endfor %}
@@ -185,7 +185,7 @@
                 <span class="category-count">{{ items|length }}</span>
                 {% if category in custom_categories %}
                   <form method="post" action="{{ url_for('upload.delete_category', name=category) }}" style="display:inline; margin-left:auto;">
-                    <button class="category-delete-inline" type="submit" title="Delete category" onclick="return confirm('Delete category \'{{ category }}\'? It must be empty first.')">&#xd7; Delete</button>
+                    <button class="category-delete-inline" type="submit" title="Delete category" onclick="return confirmDeleteCategory(this)" data-category="{{ category }}">&#xd7; Delete</button>
                   </form>
                 {% endif %}
               </div>
@@ -214,7 +214,7 @@
                             </select>
                           </form>
                           <form method="post" action="{{ url_for('upload.delete_file', filename=f.path) }}" style="margin:0;">
-                            <button class="delete-btn" type="submit" onclick="return confirm('Delete {{ f.path.split('/')[-1] }}?')">Delete</button>
+                            <button class="delete-btn" type="submit" onclick="return confirmDeleteFile(this)" data-filename="{{ f.path.split('/')[-1] }}">Delete</button>
                           </form>
                         </div>
                       </td>
@@ -237,9 +237,19 @@
     </div><!-- /.layout -->
 
   </div><!-- /.page -->
+{% endblock %}
 
 {% block scripts %}
 <script>
+  // Delete confirmations — names come from data attributes, so quotes or
+  // backslashes in a name can't break out of the JS string literal.
+  function confirmDeleteCategory(el) {
+    return confirm('Delete category "' + el.dataset.category + '"? It must be empty first.');
+  }
+  function confirmDeleteFile(el) {
+    return confirm('Delete "' + el.dataset.filename + '"?');
+  }
+
   document.querySelectorAll('.flash-close').forEach(btn => {
     btn.addEventListener('click', function() {
       const flashMsg = this.closest('.flash-msg');
@@ -418,6 +428,4 @@
     cursor: not-allowed;
   }
 </style>
-{% endblock %}
-
 {% endblock %}

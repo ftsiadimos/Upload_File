@@ -1,3 +1,4 @@
+import copy
 import json
 import os
 from pathlib import Path
@@ -35,15 +36,18 @@ def _load_settings() -> dict:
         try:
             with open(SETTINGS_FILE, "r", encoding="utf-8") as f:
                 saved = json.load(f)
-            # Merge with defaults so new keys don't break things
-            merged = {**DEFAULT_CONFIG, **saved}
+            # Merge with defaults so new keys don't break things.
+            # Deep-copy so mutable values (e.g. the extensions set) are not
+            # shared with DEFAULT_CONFIG.
+            merged = copy.deepcopy(DEFAULT_CONFIG)
+            merged.update(saved)
             # Merge sets properly
             if isinstance(saved.get("ALLOWED_EXTENSIONS"), (list, tuple)):
                 merged["ALLOWED_EXTENSIONS"] = set(saved["ALLOWED_EXTENSIONS"])
             return merged
         except (json.JSONDecodeError, TypeError):
             pass
-    return dict(DEFAULT_CONFIG)
+    return copy.deepcopy(DEFAULT_CONFIG)
 
 
 def save_settings(settings: dict) -> None:

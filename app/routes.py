@@ -2,7 +2,6 @@ import os
 from pathlib import Path
 
 from flask import Blueprint, flash, redirect, render_template, request, send_from_directory, url_for
-from math import ceil
 from werkzeug.utils import secure_filename
 
 from .config import Config, save_settings, reset_settings
@@ -95,6 +94,10 @@ def upload_file():
         category = "Others"
 
     filename = secure_filename(file.filename)
+    if not filename:
+        flash("Warning: the file name was rejected as unsafe and the file was not uploaded.", category="warning")
+        return redirect(url_for("upload.index"))
+
     category_folder = get_file_path(Config.UPLOAD_FOLDER, category)
     category_folder.mkdir(parents=True, exist_ok=True)
 
@@ -106,7 +109,10 @@ def upload_file():
 
 
 def _safe_file_path(filename: str) -> str:
-    normalized = Path(filename).as_posix().lstrip("./")
+    # Do not strip leading dots here: str.lstrip("./") removes characters, not a
+    # prefix, which corrupts names like "..foo" -> "foo". secure_filename on each
+    # part already neutralizes path traversal.
+    normalized = Path(filename).as_posix()
     safe_parts = [secure_filename(part) for part in normalized.split("/") if part]
     return "/".join(safe_parts)
 
@@ -367,7 +373,15 @@ def settings_save():
         "PAGINATION_PER_CATEGORY": pagination,
     })
 
-    flash("Settings saved successfully. Changes will take effect after restart.", "success")
+    # Apply the new settings to the live Config so they take effect immediately.
+    Config._settings = Config._load_settings()
+    Config.UPLOAD_FOLDER = Config._settings["UPLOAD_FOLDER"]
+    Config.MAX_CONTENT_LENGTH = Config._settings["MAX_CONTENT_LENGTH"]
+    Config.ALLOWED_EXTENSIONS = Config._settings["ALLOWED_EXTENSIONS"]
+    Config.CATEGORIES = Config._settings["CATEGORIES"]
+    Config.PAGINATION_PER_CATEGORY = Config._settings["PAGINATION_PER_CATEGORY"]
+
+    flash("Settings saved successfully. Changes take effect immediately.", "success")
     return redirect(url_for("upload.settings_page"))
 
 
@@ -413,7 +427,7 @@ def register_error_handlers(app):
 
     @app.errorhandler(413)
     def request_entity_too_large(error):
-        return render_error_page(413, "Payload Too Large", "The uploaded file is too large. Maximum size is 500 MB.")
+        return render_error_page(413, "Payload Too Large", f"The uploaded file is too large. Maximum size is {format_bytes(Config.MAX_CONTENT_LENGTH)}.")
 
     @app.errorhandler(500)
     def internal_server_error(error):

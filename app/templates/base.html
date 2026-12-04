@@ -32,7 +32,7 @@
   <script>
     (function() {
       var toggle = document.getElementById('themeToggle');
-      var icon = toggle.querySelector ? toggle : toggle;
+      var icon = toggle;
 
       function setTheme(dark, persist) {
         document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
