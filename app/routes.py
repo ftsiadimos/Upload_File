@@ -148,8 +148,9 @@ def upload_folder():
             dest_path.parent.mkdir(parents=True, exist_ok=True)
             file.save(dest_path)
 
-        # Create ZIP archive
-        zip_filename = secure_filename(f"{category}_folder.zip")
+        # Create ZIP archive named after the uploaded folder
+        folder_name = next((Path(f.filename).parts[0] for f in files if f.filename), "")
+        zip_filename = secure_filename(f"{folder_name}.zip") if folder_name else f"{category}_folder.zip"
         zip_path = category_folder / zip_filename
 
         with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
